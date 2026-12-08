@@ -1,0 +1,2 @@
+# LF everywhere: scripts run on WSL and in Linux containers even with a Windows checkout.
+* text=auto eol=lf
