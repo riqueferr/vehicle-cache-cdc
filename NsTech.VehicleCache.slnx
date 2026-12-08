@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/NsTech.VehicleCache.Worker/NsTech.VehicleCache.Worker.csproj" />
+    <Project Path="src/NsTech.VehicleCache.Writers/NsTech.VehicleCache.Writers.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/NsTech.VehicleCache.Worker.Tests/NsTech.VehicleCache.Worker.Tests.csproj" />
+    <Project Path="tests/NsTech.VehicleCache.Writers.Tests/NsTech.VehicleCache.Writers.Tests.csproj" />
   </Folder>
 </Solution>
