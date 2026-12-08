@@ -1,0 +1,30 @@
+version: v2beta1
+name: fleetcore
+
+# Fixed tag `dev`: the writers Job template needs a known image name. With the project kubeconfig
+# pointing at kind, devspace loads the built images into the node instead of pushing them.
+# BuildKit: the legacy builder keeps every intermediate step as an untagged image plus a stopped container.
+images:
+  worker:
+    image: fleetcore/worker
+    tags: [dev]
+    dockerfile: ./src/NsTech.VehicleCache.Worker/Dockerfile
+    context: .
+    buildKit: {}
+  writers:
+    image: fleetcore/writers
+    tags: [dev]
+    dockerfile: ./src/NsTech.VehicleCache.Writers/Dockerfile
+    context: .
+    buildKit: {}
+
+deployments:
+  fleetcore:
+    namespace: fleetcore
+    kubectl:
+      manifests:
+        - deploy/k8s/postgres.yaml
+        - deploy/k8s/kafka.yaml
+        - deploy/k8s/connect.yaml
+        - deploy/k8s/valkey.yaml
+        - deploy/k8s/worker.yaml

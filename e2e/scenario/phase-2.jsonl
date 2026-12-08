@@ -1,0 +1,10 @@
+{"op":"insert_position","vehicle_id":"v-01","lat":-23.4,"lng":-46.5,"recorded_at":"2026-12-07T10:05:00Z"}
+{"op":"insert_position","vehicle_id":"v-04","lat":-19.95,"lng":-43.95,"recorded_at":"2026-12-07T10:15:00Z"}
+{"op":"insert_position","vehicle_id":"v-07","lat":-15.78,"lng":-47.93,"recorded_at":"2026-12-07T10:09:00Z"}
+{"op":"insert_vehicle","vehicle_id":"v-06","state":"REGISTERED","updated_at":"2026-12-07T10:14:00Z"}
+{"op":"insert_position","vehicle_id":"v-02","lat":-22.95,"lng":-43.21,"recorded_at":"2026-12-07T10:16:00Z"}
+{"op":"insert_position","vehicle_id":"v-02","lat":-22.95,"lng":-43.21,"recorded_at":"2026-12-07T10:16:00Z"}
+{"op":"update_vehicle","vehicle_id":"v-05","state":"ACTIVE","updated_at":"2026-12-07T10:05:00Z"}
+{"op":"update_vehicle","vehicle_id":"v-05","state":"MAINTENANCE","updated_at":"2026-12-07T10:06:00Z","bypass_guard":true}
+{"op":"insert_vehicle","vehicle_id":"s-2","state":"ACTIVE","updated_at":"2026-12-07T10:30:00Z"}
+{"op":"insert_position","vehicle_id":"s-2","lat":2.5,"lng":2.5,"recorded_at":"2026-12-07T10:30:00Z"}

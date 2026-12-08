@@ -1,0 +1,39 @@
+# Connector config: deploy/connector/fleet.json, registered by `just up`. The password is resolved
+# inside Connect by the EnvVarConfigProvider (ADR-0004), never stored in the connector config.
+apiVersion: v1
+kind: Service
+metadata: {name: connect, namespace: fleetcore}
+spec:
+  selector: {app: connect}
+  ports: [{port: 8083}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: connect, namespace: fleetcore}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: connect}}
+  template:
+    metadata: {labels: {app: connect}}
+    spec:
+      enableServiceLinks: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1001, runAsGroup: 1001}
+      containers:
+        - name: connect
+          image: quay.io/debezium/connect:3.7.1.Final
+          env:
+            - {name: BOOTSTRAP_SERVERS, value: "kafka.fleetcore.svc.cluster.local:9092"}
+            - {name: GROUP_ID, value: fleet-connect}
+            - {name: CONFIG_STORAGE_TOPIC, value: _connect_configs}
+            - {name: OFFSET_STORAGE_TOPIC, value: _connect_offsets}
+            - {name: STATUS_STORAGE_TOPIC, value: _connect_status}
+            - {name: CONFIG_STORAGE_REPLICATION_FACTOR, value: "1"}
+            - {name: OFFSET_STORAGE_REPLICATION_FACTOR, value: "1"}
+            - {name: STATUS_STORAGE_REPLICATION_FACTOR, value: "1"}
+            - {name: CONNECT_CONFIG_PROVIDERS, value: env}
+            - {name: CONNECT_CONFIG_PROVIDERS_ENV_CLASS, value: org.apache.kafka.common.config.provider.EnvVarConfigProvider}
+            - {name: DEBEZIUM_PASSWORD, valueFrom: {secretKeyRef: {name: fleetcore-credentials, key: debezium-password}}}
+          ports: [{containerPort: 8083}]
+          readinessProbe:
+            httpGet: {path: /connectors, port: 8083}
+            periodSeconds: 3

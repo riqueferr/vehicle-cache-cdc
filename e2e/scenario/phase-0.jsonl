@@ -1,0 +1,12 @@
+{"op":"insert_vehicle","vehicle_id":"v-01","state":"REGISTERED","updated_at":"2026-12-07T10:00:00Z"}
+{"op":"insert_position","vehicle_id":"v-01","lat":-23.55,"lng":-46.63,"recorded_at":"2026-12-07T10:01:00Z"}
+{"op":"insert_vehicle","vehicle_id":"v-02","state":"REGISTERED","updated_at":"2026-12-07T10:00:00Z"}
+{"op":"insert_position","vehicle_id":"v-02","lat":-22.91,"lng":-43.17,"recorded_at":"2026-12-07T10:01:00Z"}
+{"op":"insert_vehicle","vehicle_id":"v-03","state":"ACTIVE","updated_at":"2026-12-07T10:00:00Z"}
+{"op":"insert_vehicle","vehicle_id":"v-04","state":"ACTIVE","updated_at":"2026-12-07T10:00:00Z"}
+{"op":"insert_position","vehicle_id":"v-04","lat":-19.92,"lng":-43.94,"recorded_at":"2026-12-07T10:02:00Z"}
+{"op":"insert_vehicle","vehicle_id":"v-05","state":"REGISTERED","updated_at":"2026-12-07T10:00:00Z"}
+{"op":"insert_vehicle","vehicle_id":"v-07","state":"ACTIVE","updated_at":"2026-12-07T10:00:00Z"}
+{"op":"insert_position","vehicle_id":"v-07","lat":-15.7,"lng":-47.9,"recorded_at":"2026-12-07T10:03:00Z"}
+{"op":"insert_vehicle","vehicle_id":"s-0","state":"ACTIVE","updated_at":"2026-12-07T10:05:00Z"}
+{"op":"insert_position","vehicle_id":"s-0","lat":0.5,"lng":0.5,"recorded_at":"2026-12-07T10:05:00Z"}

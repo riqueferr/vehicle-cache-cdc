@@ -1,0 +1,43 @@
+# The postgres-init ConfigMap is created by `just up` from deploy/postgres/init.sh.
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: fleetcore}
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgres, namespace: fleetcore}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      enableServiceLinks: false
+      securityContext: {runAsNonRoot: true, runAsUser: 999, runAsGroup: 999, fsGroup: 999}
+      containers:
+        - name: postgres
+          image: postgres:17.12
+          args: ["-c", "wal_level=logical"]
+          env:
+            - {name: POSTGRES_DB, value: fleet}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: fleetcore-credentials, key: postgres-password}}}
+            - {name: DEBEZIUM_PASSWORD, valueFrom: {secretKeyRef: {name: fleetcore-credentials, key: debezium-password}}}
+            - {name: WRITER_PASSWORD, valueFrom: {secretKeyRef: {name: fleetcore-credentials, key: writer-password}}}
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec: {command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "fleet"]}
+            periodSeconds: 3
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d}
+      volumes:
+        - name: init
+          configMap: {name: postgres-init, defaultMode: 0555}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 1Gi}}}

@@ -1,0 +1,10 @@
+{"op":"insert_position","vehicle_id":"v-01","lat":-23.56,"lng":-46.64,"recorded_at":"2026-12-07T10:10:00Z"}
+{"op":"update_vehicle","vehicle_id":"v-01","state":"ACTIVE","updated_at":"2026-12-07T10:10:00Z"}
+{"op":"insert_position","vehicle_id":"v-06","lat":-25.43,"lng":-49.27,"recorded_at":"2026-12-07T10:12:00Z"}
+{"op":"update_vehicle","vehicle_id":"v-02","state":"ACTIVE","updated_at":"2026-12-07T10:11:00Z"}
+{"op":"update_vehicle","vehicle_id":"v-02","state":"DECOMMISSIONED","updated_at":"2026-12-07T10:12:00Z"}
+{"op":"update_vehicle","vehicle_id":"v-05","state":"IDLE","updated_at":"2026-12-07T10:11:00Z"}
+{"op":"delete_vehicle","vehicle_id":"v-04","deleted_at":"2026-12-07T10:13:00Z"}
+{"op":"delete_vehicle","vehicle_id":"v-07","deleted_at":"2026-12-07T10:13:00Z"}
+{"op":"insert_vehicle","vehicle_id":"s-1","state":"ACTIVE","updated_at":"2026-12-07T10:20:00Z"}
+{"op":"insert_position","vehicle_id":"s-1","lat":1.5,"lng":1.5,"recorded_at":"2026-12-07T10:20:00Z"}

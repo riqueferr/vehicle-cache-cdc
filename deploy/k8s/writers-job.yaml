@@ -1,0 +1,26 @@
+# Template, not applied by `just up`: the e2e recipe replaces __PHASE__ and applies one Job per phase;
+# `just load` also replaces args. The scenario files come from the e2e-scenario ConfigMap, absent for `load`.
+apiVersion: batch/v1
+kind: Job
+metadata: {name: writers-__PHASE__, namespace: fleetcore}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      enableServiceLinks: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1654, runAsGroup: 1654}
+      containers:
+        - name: writers
+          image: fleetcore/writers:dev
+          args: ["replay", "/scenario/__PHASE__.jsonl"]
+          env:
+            - {name: Postgres__Host, value: "postgres.fleetcore.svc.cluster.local"}
+            - {name: Postgres__Database, value: fleet}
+            - {name: Postgres__Username, value: writer}
+            - {name: Postgres__Password, valueFrom: {secretKeyRef: {name: fleetcore-credentials, key: writer-password}}}
+          volumeMounts:
+            - {name: scenario, mountPath: /scenario}
+      volumes:
+        - name: scenario
+          configMap: {name: e2e-scenario, optional: true}

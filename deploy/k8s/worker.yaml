@@ -1,0 +1,26 @@
+# One worker (invariant 6). Recreate: the old pod stops before the new one starts.
+# No probe: the worker exposes no endpoint; a processing error exits with code 1 (ADR-0003).
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: worker, namespace: fleetcore}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: worker}}
+  template:
+    metadata: {labels: {app: worker}}
+    spec:
+      enableServiceLinks: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1654, runAsGroup: 1654}
+      # The worker exits when Valkey is unreachable at start (ADR-0003), and on a first `just up` the Valkey
+      # image is still being pulled. Init containers do not run again on a container restart.
+      initContainers:
+        - name: wait-valkey
+          image: valkey/valkey:8.1.12
+          command: ["sh", "-c", "until valkey-cli -h valkey.fleetcore.svc.cluster.local ping | grep -q PONG; do sleep 1; done"]
+      containers:
+        - name: worker
+          image: fleetcore/worker:dev
+          env:
+            - {name: Kafka__BootstrapServers, value: "kafka.fleetcore.svc.cluster.local:9092"}
+            - {name: Valkey__Endpoint, value: "valkey.fleetcore.svc.cluster.local:6379"}
