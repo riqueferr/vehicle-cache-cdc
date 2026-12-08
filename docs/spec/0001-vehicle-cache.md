@@ -234,7 +234,7 @@ O laço espera `1/r` s entre inserts; `--count` limita o número de posições, 
 | Kafka | StatefulSet KRaft de um nó, `CLUSTER_ID` fixo, PVC de 1 Gi, `KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0` |
 | Connect | Deployment; `CONNECT_CONFIG_PROVIDERS=env`; `DEBEZIUM_PASSWORD` do Secret; connector `fleet` registrado por `PUT /connectors/fleet/config` com `deploy/connector/fleet.json` |
 | Valkey | StatefulSet, `--appendonly yes --appendfsync always --maxmemory 256mb --maxmemory-policy noeviction`, PVC de 1 Gi |
-| worker | Deployment com 1 réplica, estratégia `Recreate` |
+| worker | Deployment com 1 réplica, estratégia `Recreate`; um init container espera o Valkey responder ao `ping` antes de o worker iniciar |
 | writers | Job por fase (`backoffLimit: 0`), gerado de `deploy/k8s/writers-job.yaml` pela receita; os arquivos do cenário vão por ConfigMap (`e2e-scenario`) criado a partir de `e2e/scenario/` |
 | todos os pods | `enableServiceLinks: false`, processo sem root (`runAsNonRoot` com uid numérico), imagens com tag fixa |
 
@@ -458,6 +458,7 @@ O passo termina com `dotnet build` sem warnings e `dotnet test` aprovado.
 | O que | Resultado observado |
 |---|---|
 | `just e2e` | código 0 em duas execuções seguidas (3 min 17 s e 2 min 49 s); replay A = B = C |
+| reinícios do worker no `just up` em cluster novo | sem o init container, 4 (`RedisConnectionException`, com a imagem do Valkey ainda sendo baixada); com ele, nenhum, e o `just e2e` seguinte passou |
 | só os arquivos versionados, em pasta nova no WSL, em cluster kind novo | `just up` (183 s) e `just e2e` (167 s) com código 0; num clone Git novo, o `just e2e` sozinho, sem `up` antes, também (345 s), com o nó baixando as imagens do zero. O Nix store e o cache de build do Docker já existiam: uma máquina sem nada disso não foi testada |
 | `just up` e `just e2e` repetidos sobre o ambiente sujo pelas sondagens | código 0 (149 s e 161 s) |
 | `dotnet restore`, `build` e `test` no Linux (SDK 10.0.403) | build sem avisos e 67 testes aprovados |
@@ -499,7 +500,7 @@ O passo termina com `dotnet build` sem warnings e `dotnet test` aprovado.
 
 ### Limitações observadas
 
-- **Valkey indisponível na partida:** a conexão é aberta na factory do DI, fora do caminho de erro do ADR-0003. O host registra `Hosting failed to start` em JSON, a exceção não é tratada e o Kubernetes reinicia o processo até o Valkey aceitar conexão. O código de saída é 139 porque o processo é o PID 1 do container; a mesma imagem com `docker run --init` sai com 134 (abort).
+- **Valkey indisponível quando o processo inicia:** o init container cobre a criação do pod, não o reinício do container. A conexão é aberta na factory do DI, fora do caminho de erro do ADR-0003. O host registra `Hosting failed to start` em JSON, a exceção não é tratada e o Kubernetes reinicia o processo até o Valkey aceitar conexão. O código de saída é 139 porque o processo é o PID 1 do container; a mesma imagem com `docker run --init` sai com 134 (abort).
 - **`UPDATE` e `DELETE` em `positions` não chegam ao cache** ([ADR-0004](../adr/0004-source-and-cdc.md#onde-esta-decisão-quebra)): o worker os ignora com um aviso. O `init.sh` só roda num volume vazio, então mudança de schema pede o namespace recriado (`just e2e` recria).
 - **Delete com carimbo mais velho que a linha:** a linha é apagada mesmo assim ([ADR-0001](../adr/0001-ordering-and-idempotency.md#onde-esta-decisão-quebra)).
 - **`just up` sobre um cluster que já roda** carrega a imagem nova no nó, mas não reinicia o worker (tag fixa). O `just e2e` não sofre disso, porque recria o namespace.

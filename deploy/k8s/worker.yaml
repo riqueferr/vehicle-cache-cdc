@@ -12,6 +12,12 @@ spec:
     spec:
       enableServiceLinks: false
       securityContext: {runAsNonRoot: true, runAsUser: 1654, runAsGroup: 1654}
+      # The worker exits when Valkey is unreachable at start (ADR-0003), and on a first `just up` the Valkey
+      # image is still being pulled. Init containers do not run again on a container restart.
+      initContainers:
+        - name: wait-valkey
+          image: valkey/valkey:8.1.12
+          command: ["sh", "-c", "until valkey-cli -h valkey.fleetcore.svc.cluster.local ping | grep -q PONG; do sleep 1; done"]
       containers:
         - name: worker
           image: fleetcore/worker:dev
