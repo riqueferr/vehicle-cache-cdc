@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NsTech.VehicleCache.Worker/NsTech.VehicleCache.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NsTech.VehicleCache.Worker.Tests/NsTech.VehicleCache.Worker.Tests.csproj" />
+  </Folder>
+</Solution>
